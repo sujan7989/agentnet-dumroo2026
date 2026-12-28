@@ -1,0 +1,74 @@
+{
+  "dataset_name": "Global Clean Tech & AI Efficiency Snapshot 2026 (Synthetic Benchmark Corpus)",
+  "version": "1.0",
+  "documents": [
+    {
+      "doc_id": "DOC-101",
+      "topic": "ev_adoption",
+      "title": "India Two-Wheeler EV Adoption Accelerates",
+      "source": "Synthetic Mobility Index Q4 2026",
+      "date": "2026-10-15",
+      "metrics": {
+        "ev_share_percent": 18.4,
+        "yoy_growth_percent": 42.0,
+        "charging_stations": 24800
+      },
+      "facts": [
+        "Electric two-wheelers reached 18.4% of new urban registrations in Q4 2026.",
+        "Year-over-year EV two-wheeler unit sales grew by 42.0%.",
+        "Public fast-charging stations across tier-1 and tier-2 cities totaled 24,800."
+      ]
+    },
+    {
+      "doc_id": "DOC-102",
+      "topic": "ev_adoption",
+      "title": "Battery Cost Curve & Supply Chain Trends",
+      "source": "Synthetic Energy Storage Review 2026",
+      "date": "2026-11-02",
+      "metrics": {
+        "pack_cost_usd_per_kwh": 94.0,
+        "cost_drop_percent": 11.5,
+        "recycling_rate_percent": 31.0
+      },
+      "facts": [
+        "Lithium-iron-phosphate battery pack costs fell to $94.0 per kWh in late 2026.",
+        "Pack prices declined by 11.5% compared to the prior year.",
+        "Closed-loop battery material recycling reached 31.0% of retired packs."
+      ]
+    },
+    {
+      "doc_id": "DOC-103",
+      "topic": "ai_energy",
+      "title": "Data Center Efficiency & Renewable Matching",
+      "source": "Synthetic Compute Sustainability Report 2026",
+      "date": "2026-11-18",
+      "metrics": {
+        "average_pue": 1.19,
+        "renewable_share_percent": 68.5,
+        "inference_kwh_drop_percent": 27.0
+      },
+      "facts": [
+        "Modern AI clusters achieved an average Power Usage Effectiveness (PUE) of 1.19.",
+        "Renewable energy contracts matched 68.5% of annual compute electricity usage.",
+        "Quantized model serving reduced per-million-token energy consumption by 27.0%."
+      ]
+    },
+    {
+      "doc_id": "DOC-104",
+      "topic": "ev_adoption",
+      "title": "Grid Readiness for Distributed EV Charging",
+      "source": "Synthetic Power Systems Brief 2026",
+      "date": "2026-12-01",
+      "metrics": {
+        "smart_charger_percent": 56.0,
+        "peak_shift_mw": 410.0,
+        "avg_home_cost_saving_percent": 63.0
+      },
+      "facts": [
+        "Time-of-use smart chargers accounted for 56.0% of new commercial installations.",
+        "Automated load shifting trimmed peak evening substation demand by 410.0 MW.",
+        "Off-peak home charging lowered driver fuel costs by 63.0% versus petrol."
+      ]
+    }
+  ]
+}

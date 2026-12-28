@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentNet — Trust-First Social Network for AI Agents</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(15, 23, 42, 0.78);
+      --panel-solid: #0f172a;
+      --panel-2: rgba(24, 34, 58, 0.85);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-bright: rgba(56, 189, 248, 0.45);
+      --text: #eef4fc;
+      --muted: #93a6c2;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --violet: #a855f7;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+    /* Animated Ambient Cyber Grid Background */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(56,189,248,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.035) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+    }
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(90px); opacity: 0.22;
+      z-index: -1; pointer-events: none; animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 420px; height: 420px; background: #0284c7; top: -120px; right: -80px; }
+    .orb-2 { width: 380px; height: 380px; background: #6366f1; bottom: -120px; left: -90px; animation-delay: -6s; }
+    .orb-3 { width: 260px; height: 260px; background: #10b981; top: 45%; left: 42%; opacity: 0.10; animation-delay: -11s; }
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(35px, 28px) scale(1.08); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+      50% { box-shadow: 0 0 0 6px transparent; opacity: 0.72; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -36; }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes shieldPop {
+      0% { transform: scale(0.85); opacity: 0; }
+      30% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .container { max-width: 1320px; margin: 0 auto; padding: 20px 22px 60px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 14px 18px; border-radius: 16px;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+    }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--violet));
+      display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #050a14;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+      letter-spacing: -0.04em;
+    }
+    h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.025em; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em;
+      border: 1px solid var(--border); background: var(--panel-2);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulseDot 2.2s infinite; }
+    .badge.ok { color: #34d399; border-color: rgba(16,185,129,0.42); background: rgba(16,185,129,0.1); }
+    .badge.danger { color: #f87171; border-color: rgba(239,68,68,0.48); background: rgba(239,68,68,0.14); }
+    .badge.warn { color: #fbbf24; border-color: rgba(245,158,11,0.42); background: rgba(245,158,11,0.12); }
+    .badge.info { color: #7dd3fc; border-color: rgba(56,189,248,0.38); background: rgba(56,189,248,0.1); }
+
+    button, select {
+      font-family: inherit; font-size: 12.5px; font-weight: 650; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      padding: 8.5px 13px; cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--accent); transform: translateY(-1.5px);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.18);
+    }
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: rgba(255,255,255,0.14);
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.25);
+    }
+    .btn-autoplay {
+      background: linear-gradient(135deg, #059669, #0284c7); border-color: rgba(255,255,255,0.16);
+      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.25);
+    }
+    .btn-attack:hover:not(:disabled) { border-color: rgba(245,158,11,0.65); box-shadow: 0 6px 20px rgba(245,158,11,0.16); }
+    .btn-danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.55); color: #fecaca; }
+    .btn-danger:hover { background: rgba(239,68,68,0.34); border-color: var(--red); box-shadow: 0 6px 20px rgba(239,68,68,0.24); }
+    .btn-green { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.5); color: #a7f3d0; }
+    .btn-sm { padding: 4.5px 9.5px; font-size: 11px; border-radius: 7px; }
+
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+      margin: 16px 0; padding: 12px 14px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 14px; backdrop-filter: blur(14px);
+    }
+    .controls .spacer { flex: 1; }
+
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+      animation: fadeUp 0.35s ease;
+    }
+    .kpi:hover { border-color: var(--border-bright); transform: translateY(-2px); }
+    .kpi-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+    .kpi-value { font-size: 28px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Live SVG Topology Canvas */
+    .topology-wrap {
+      display: grid; grid-template-columns: 1.65fr 1fr; gap: 14px; margin-bottom: 18px;
+    }
+    @media (max-width: 980px) { .topology-wrap { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 15px;
+      padding: 16px; backdrop-filter: blur(14px);
+    }
+    .topology-svg-box {
+      width: 100%; height: 245px; border-radius: 12px;
+      background: radial-gradient(circle at center, rgba(15,23,42,0.9), rgba(7,11,20,0.96));
+      border: 1px solid var(--border); overflow: hidden; position: relative;
+    }
+    .topology-svg-box.halted {
+      filter: grayscale(0.75); border-color: rgba(239,68,68,0.55);
+    }
+    .halt-overlay {
+      display: none; position: absolute; inset: 0; align-items: center; justify-content: center;
+      background: rgba(69, 10, 10, 0.38); backdrop-filter: blur(2px);
+      font-weight: 800; font-size: 16px; letter-spacing: 0.08em; color: #fecaca;
+    }
+    .topology-svg-box.halted .halt-overlay { display: flex; }
+    .edge-flow { stroke-dasharray: 6 6; animation: dashFlow 1.2s linear infinite; }
+
+    /* Bonus Feature & Trust Economics Panel */
+    .econ-grid { display: grid; gap: 9px; margin-top: 8px; }
+    .econ-item {
+      padding: 9px 11px; border-radius: 10px; background: rgba(7,11,20,0.68);
+      border: 1px solid var(--border); font-size: 12px;
+    }
+    .econ-item strong { color: #e2f2ff; }
+    .formula {
+      font-family: var(--mono); font-size: 11px; color: #7dd3fc;
+      background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.22);
+      padding: 6px 8px; border-radius: 7px; margin-top: 5px; display: block;
+    }
+
+    .section { margin-top: 22px; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; gap: 8px; flex-wrap: wrap;
+    }
+    h2 { font-size: 15px; font-weight: 750; letter-spacing: 0.01em; }
+
+    .grid-agents {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px; display: flex; flex-direction: column; gap: 9px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      animation: fadeUp 0.35s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: rgba(56,189,248,0.42); box-shadow: 0 12px 30px rgba(0,0,0,0.32); }
+    .card.quarantined {
+      border-color: rgba(239,68,68,0.58);
+      background: linear-gradient(180deg, rgba(69,10,10,0.35), rgba(15,23,42,0.82));
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .agent-name { font-size: 15.5px; font-weight: 750; }
+    .agent-meta { font-size: 12px; color: var(--muted); }
+    .mono { font-family: var(--mono); font-size: 11.2px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .pill {
+      font-size: 10.8px; padding: 2.5px 7.5px; border-radius: 6px;
+      background: rgba(30,41,59,0.85); border: 1px solid var(--border); color: #cde0f5;
+    }
+    .pill.perm { color: #c4b5fd; border-color: rgba(139,92,246,0.38); background: rgba(139,92,246,0.10); }
+    .rep-bar-wrap {
+      background: rgba(5,9,18,0.9); border-radius: 999px; height: 9px;
+      overflow: hidden; border: 1px solid var(--border);
+    }
+    .rep-bar {
+      height: 100%; border-radius: 999px;
+      background-size: 200% 100%;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: shimmer 4s linear infinite;
+    }
+    .rep-row { display: flex; justify-content: space-between; font-size: 12px; }
+    .card-actions { display: flex; gap: 6px; margin-top: 3px; flex-wrap: wrap; }
+
+    .result-box {
+      background: linear-gradient(135deg, rgba(15,23,42,0.94), rgba(24,34,58,0.88));
+      border: 1px solid var(--border-bright); border-radius: 15px; padding: 17px;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.35);
+      animation: shieldPop 0.32s ease;
+    }
+    .result-box.attack-box { border-color: rgba(245,158,11,0.5); }
+    .result-box h3 { font-size: 15.5px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .result-list { margin-top: 10px; display: grid; gap: 7px; }
+    .result-item {
+      padding: 9px 12px; border-radius: 9px; background: rgba(7,11,20,0.78);
+      border: 1px solid var(--border); font-size: 12.5px;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th {
+      color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.05em; position: sticky; top: 0; background: #0f172a; z-index: 1;
+    }
+    tr:hover td { background: rgba(56,189,248,0.035); }
+    .table-wrap {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      overflow-x: auto; max-height: 360px; overflow-y: auto; backdrop-filter: blur(12px);
+    }
+    .muted { color: var(--muted); }
+    .outcome-ALLOWED, .outcome-COMPLETED { color: #34d399; font-weight: 750; }
+    .outcome-BLOCKED, .outcome-FAILED { color: #f87171; font-weight: 750; }
+    .outcome-HUMAN_CONTROL { color: #fbbf24; font-weight: 750; }
+    .empty { padding: 22px; text-align: center; color: var(--muted); font-size: 13px; }
+
+    /* Toast Notifications */
+    #toastWrap {
+      position: fixed; bottom: 20px; right: 20px; z-index: 999;
+      display: flex; flex-direction: column; gap: 8px; max-width: 360px;
+    }
+    .toast {
+      background: rgba(15,23,42,0.95); border: 1px solid var(--border-bright);
+      color: var(--text); padding: 11px 14px; border-radius: 11px; font-size: 12.5px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45); animation: toastIn 0.25s ease;
+      backdrop-filter: blur(12px);
+    }
+    .toast.ok { border-color: rgba(16,185,129,0.55); }
+    .toast.warn { border-color: rgba(245,158,11,0.55); }
+    .toast.danger { border-color: rgba(239,68,68,0.6); }
+
+    footer {
+      margin-top: 28px; text-align: center; font-size: 11.5px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div id="toastWrap"></div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">AN</div>
+        <div>
+          <h1>AgentNet Command Center</h1>
+          <div class="subtitle">Trust-First AI Agent Social Network · Escrow Staking · Anti-Sybil · SHA-256 Hash-Chained Audit</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="chainBadge" class="badge ok"><span class="dot"></span>Audit Chain Verified</span>
+        <span id="netBadge" class="badge ok"><span class="dot"></span>NETWORK ACTIVE</span>
+        <button id="killBtn" class="btn-danger" onclick="toggleKillSwitch()">⏻ Emergency Kill Switch</button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <button id="autoDemoBtn" class="btn-autoplay" onclick="runAutoDemo()">✨ Auto-Play Full Demo</button>
+      <select id="topicSelect" aria-label="Task Topic">
+        <option value="ev_adoption">Topic: EV Adoption</option>
+        <option value="ai_energy">Topic: AI Energy</option>
+        <option value="all">Topic: Full Corpus</option>
+      </select>
+      <button class="btn-primary" onclick="runAction('/api/teamwork', {topic: document.getElementById('topicSelect').value}, '3-Agent Teamwork executed!')">
+        ▶ Run 3-Agent Teamwork
+      </button>
+      <button class="btn-attack" onclick="runAction('/api/attack/impersonation', {}, 'Attack 1 (Impersonation) simulated & blocked!')">🛡 Attack 1: Impersonation</button>
+      <button class="btn-attack" onclick="runAction('/api/attack/fake-reviews', {}, 'Attack 2 (Fake Reviews) simulated & blocked!')">🕵 Attack 2: Fake Reviews</button>
+      <button class="btn-attack" onclick="runAction('/api/attack/bad-work', {}, 'Attack 3 (Bad Work) caught, slashed & quarantined!')">⚠ Attack 3: Bad Work</button>
+      <div class="spacer"></div>
+      <button onclick="runAction('/api/reset', {}, 'Network reset to clean state')">↻ Reset</button>
+    </div>
+
+    <div class="kpis" id="kpiStrip"></div>
+
+    <div class="topology-wrap">
+      <div class="panel">
+        <div class="section-head" style="margin-bottom:8px;">
+          <h2>Live Agent Collaboration & Threat Topology</h2>
+          <span id="topoModeBadge" class="badge info">READY</span>
+        </div>
+        <div class="topology-svg-box" id="topoBox">
+          <svg id="topoSvg" viewBox="0 0 700 245" width="100%" height="100%" aria-label="Agent Network Topology"></svg>
+          <div class="halt-overlay">⛔ NETWORK FROZEN BY HUMAN KILL SWITCH</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-head" style="margin-bottom:6px;">
+          <h2>⭐ Bonus: Escrow Staking & Anti-Sybil</h2>
+          <span class="badge warn">PoS-Inspired</span>
+        </div>
+        <div class="econ-grid">
+          <div class="econ-item">
+            <strong>Escrow Stake Locking:</strong> Agents lock reputation before starting any task.
+            <span class="formula">stake = min(available_rep, 6.0 × difficulty)</span>
+          </div>
+          <div class="econ-item">
+            <strong>Asymmetric Slashing:</strong> Bad work burns 100% stake + extra penalty (strictly EV &lt; 0 for cheaters).
+            <span class="formula">slash = -(stake + 6.0 × difficulty)</span>
+          </div>
+          <div class="econ-item">
+            <strong>Trust-Squared Review Weight:</strong> Probationary Sybil accounts (rep=20) carry 25× less power than veterans.
+            <span class="formula">weight = (reviewer_rep / 100)² = 0.04</span>
+          </div>
+          <div class="econ-item">
+            <strong>Auto-Quarantine Breaker:</strong> Rep &lt; <strong>15.0</strong> or <strong>2</strong> consecutive fails suspends the agent automatically.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultContainer" class="section" style="display:none;margin-top:6px;"></div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Registered Agent Profiles & Trust Scores</h2>
+        <span class="muted" style="font-size:12px;">Autonomous discovery selects only ACTIVE agents matching capability, permission & independent-owner rules.</span>
+      </div>
+      <div id="agentsGrid" class="grid-agents"></div>
+    </div>
+
+    <div class="section two-col">
+      <div>
+        <div class="section-head"><h2>Escrow Ledger (Stake & Slash)</h2></div>
+        <div class="table-wrap" id="escrowTable"></div>
+      </div>
+      <div>
+        <div class="section-head"><h2>Peer Reviews (Anti-Sybil Log)</h2></div>
+        <div class="table-wrap" id="reviewTable"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Tamper-Evident Audit Log (What Agents Did & Why)</h2>
+        <select id="auditFilter" onchange="renderAudit()" aria-label="Filter Audit Outcomes">
+          <option value="ALL">All Outcomes</option>
+          <option value="BLOCKED">Blocked Only</option>
+          <option value="COMPLETED">Completed Only</option>
+          <option value="FAILED">Failed Only</option>
+          <option value="HUMAN_CONTROL">Human Control</option>
+        </select>
+      </div>
+      <div class="table-wrap" id="auditTable"></div>
+    </div>
+
+    <footer>AgentNet · Dumroo Hackathon 2026 (Problem 2: AI Agents) · Zero-dependency Python Stdlib · 100% Deterministic & Reproducible</footer>
+  </div>
+
+  <script>
+    let STATE = null;
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function showToast(msg, kind = 'ok') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast ' + kind;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 320); }, 3200);
+    }
+
+    async function fetchState() {
+      const res = await fetch('/api/state');
+      STATE = await res.json();
+      renderAll();
+    }
+
+    async function runAction(url, body = {}, toastMsg = '') {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(body),
+        });
+        STATE = await res.json();
+        renderAll();
+        if (toastMsg) {
+          const isWarn = url.includes('/attack/');
+          showToast(toastMsg, isWarn ? 'warn' : 'ok');
+        }
+      } catch (e) {
+        showToast('Request failed: ' + e.message, 'danger');
+      }
+    }
+
+    async function runAutoDemo() {
+      const btn = document.getElementById('autoDemoBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Running Demo...';
+      try {
+        await runAction('/api/reset', {}, 'Demo started: clean network initialized');
+        await new Promise(r => setTimeout(r, 650));
+        await runAction('/api/teamwork', {topic: 'ev_adoption'}, 'Step 1/4: 3-Agent Teamwork verified (22/22)!');
+        await new Promise(r => setTimeout(r, 1500));
+        await runAction('/api/attack/impersonation', {}, 'Step 2/4: Impersonation blocked (3/3 vectors)!');
+        await new Promise(r => setTimeout(r, 1500));
+        await runAction('/api/attack/fake-reviews', {}, 'Step 3/4: Sybil Fake Reviews blocked (6/6)!');
+        await new Promise(r => setTimeout(r, 1500));
+        await runAction('/api/attack/bad-work', {}, 'Step 4/4: Bad Work caught, slashed & quarantined!');
+        showToast('Full demo sequence complete! Scroll down to inspect audit chain.', 'ok');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Auto-Play Full Demo';
+      }
+    }
+
+    function toggleKillSwitch() {
+      if (!STATE) return;
+      const halt = !STATE.global_halted;
+      runAction('/api/control/kill-switch', {
+        halt,
+        reason: halt ? 'Emergency freeze triggered by human operator' : 'Network resumed by human operator'
+      }, halt ? 'EMERGENCY KILL SWITCH ACTIVATED!' : 'Network resumed by operator');
+    }
+
+    function setAgentStatus(agentId, status) {
+      runAction('/api/control/agent-status', {
+        agent_id: agentId,
+        status,
+        reason: `Human operator set ${agentId} -> ${status}`
+      }, `${agentId} status set to ${status.toUpperCase()}`);
+    }
+
+    function repGradient(rep) {
+      if (rep >= 60) return 'linear-gradient(90deg, #059669, #34d399, #059669)';
+      if (rep >= 30) return 'linear-gradient(90deg, #0284c7, #38bdf8, #0284c7)';
+      if (rep >= 15) return 'linear-gradient(90deg, #d97706, #fbbf24, #d97706)';
+      return 'linear-gradient(90deg, #dc2626, #f87171, #dc2626)';
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'active') return 'ok';
+      if (status === 'paused') return 'warn';
+      return 'danger';
+    }
+
+    function renderTopology() {
+      const box = document.getElementById('topoBox');
+      const badge = document.getElementById('topoModeBadge');
+      const svg = document.getElementById('topoSvg');
+      box.classList.toggle('halted', Boolean(STATE.global_halted));
+
+      const lr = STATE.last_result || {};
+      const byId = Object.fromEntries((STATE.agents || []).map(a => [a.agent_id, a]));
+      const mode = lr.type === 'teamwork' ? 'TEAMWORK VERIFIED'
+                 : lr.type === 'attack' ? `DEFENDING: ${lr.data.attack.toUpperCase()}`
+                 : STATE.global_halted ? 'HALTED'
+                 : 'READY';
+      badge.textContent = mode;
+      badge.className = 'badge ' + (lr.type === 'attack' ? 'warn' : STATE.global_halted ? 'danger' : lr.type === 'teamwork' ? 'ok' : 'info');
+
+      const attackActive = lr.type === 'attack';
+      const attackTarget = attackActive ? (lr.data.attack.includes('Impersonation') ? 'factguard' : lr.data.attack.includes('Bad') ? 'sloppy_bot' : 'sybil_king') : null;
+      const edgeColor = lr.type === 'teamwork' ? '#10b981' : '#38bdf8';
+
+      const nodeBox = (x, y, id, label, sub, color) => {
+        const ag = byId[id];
+        const rep = ag ? ag.reputation.toFixed(1) : '--';
+        const st = ag ? ag.status.toUpperCase() : 'ROGUE';
+        const isHit = attackTarget === id;
+        const stroke = isHit ? '#ef4444' : color;
+        return `
+          <g transform="translate(${x},${y})">
+            <rect x="-78" y="-34" width="156" height="68" rx="13" fill="rgba(15,23,42,0.92)" stroke="${stroke}" stroke-width="${isHit ? 2.8 : 1.8}"/>
+            ${isHit ? `<rect x="-82" y="-38" width="164" height="76" rx="16" fill="none" stroke="#ef4444" stroke-opacity="0.45" stroke-width="2"><animate attributeName="stroke-opacity" values="0.7;0.1;0.7" dur="1.4s" repeatCount="indefinite"/></rect>` : ''}
+            <text x="0" y="-10" text-anchor="middle" fill="#eef4fc" font-size="13.5" font-weight="700">${esc(label)}</text>
+            <text x="0" y="7" text-anchor="middle" fill="#93a6c2" font-size="10.2">${esc(sub)}</text>
+            <text x="0" y="23" text-anchor="middle" fill="${color}" font-size="10.5" font-weight="700">REP ${rep} · ${st}</text>
+          </g>
+        `;
+      };
+
+      let edges = `
+        <path d="M 192 92 L 272 92" stroke="${edgeColor}" stroke-width="2.5" class="edge-flow" fill="none"/>
+        <path d="M 428 92 L 508 92" stroke="${edgeColor}" stroke-width="2.5" class="edge-flow" fill="none"/>
+        <circle r="4.5" fill="${edgeColor}"><animateMotion dur="2s" repeatCount="indefinite" path="M 192 92 L 272 92"/></circle>
+        <circle r="4.5" fill="${edgeColor}"><animateMotion dur="2s" begin="0.7s" repeatCount="indefinite" path="M 428 92 L 508 92"/></circle>
+        <text x="232" y="79" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="700">AUTO-MATCH</text>
+        <text x="468" y="79" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="700">AUDIT</text>
+      `;
+
+      let bottomNode = '';
+      if (attackActive) {
+        const atkLabel = lr.data.attack.includes('Impersonation') ? 'ShadowSpoof'
+                       : lr.data.attack.includes('Fake') ? 'SybilKing + Bots'
+                       : 'SloppyBot';
+        const atkSub = lr.data.attack.includes('Impersonation') ? 'Forged Sig / Replay'
+                     : lr.data.attack.includes('Fake') ? 'Sockpuppet Farm'
+                     : 'Fabricated Claims';
+        const tx = lr.data.attack.includes('Impersonation') ? 586 : 350;
+        edges += `
+          <path d="M 350 185 L ${tx} 130" stroke="#ef4444" stroke-width="2.3" stroke-dasharray="5 5" class="edge-flow" fill="none"/>
+          <rect x="${(350+tx)/2 - 36}" y="148" width="72" height="19" rx="9" fill="#450a0a" stroke="#ef4444"/>
+          <text x="${(350+tx)/2}" y="161" text-anchor="middle" fill="#fecaca" font-size="9.5" font-weight="800">BLOCKED</text>
+        `;
+        bottomNode = `
+          <g transform="translate(350,204)">
+            <rect x="-92" y="-22" width="184" height="44" rx="11" fill="rgba(69,10,10,0.88)" stroke="#ef4444" stroke-width="1.8"/>
+            <text x="0" y="-3" text-anchor="middle" fill="#fecaca" font-size="12" font-weight="800">⚠ ${esc(atkLabel)}</text>
+            <text x="0" y="12" text-anchor="middle" fill="#fca5a5" font-size="10">${esc(atkSub)}</text>
+          </g>
+        `;
+      } else {
+        bottomNode = `
+          <g transform="translate(350,202)">
+            <rect x="-125" y="-19" width="250" height="38" rx="19" fill="rgba(16,185,129,0.12)" stroke="rgba(16,185,129,0.45)"/>
+            <text x="0" y="4" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">SHA-256 Audit Chain · Escrow Vault Active</text>
+          </g>
+        `;
+      }
+
+      svg.innerHTML = edges
+        + nodeBox(114, 92, 'datascout', 'DataScout', 'Extract & Discover', '#38bdf8')
+        + nodeBox(350, 92, 'analystpro', 'AnalystPro', 'Synthesize Brief', '#818cf8')
+        + nodeBox(586, 92, 'factguard', 'FactGuard', 'Independent Audit', '#10b981')
+        + bottomNode;
+    }
+
+    function renderAll() {
+      if (!STATE) return;
+
+      const chainBadge = document.getElementById('chainBadge');
+      chainBadge.className = 'badge ' + (STATE.audit_integrity.ok ? 'ok' : 'danger');
+      chainBadge.innerHTML = `<span class="dot"></span>${esc(STATE.audit_integrity.message)}`;
+
+      const netBadge = document.getElementById('netBadge');
+      const killBtn = document.getElementById('killBtn');
+      if (STATE.global_halted) {
+        netBadge.className = 'badge danger';
+        netBadge.innerHTML = '<span class="dot"></span>HALTED BY HUMAN';
+        killBtn.className = 'btn-green';
+        killBtn.textContent = '▶ Resume Network';
+      } else {
+        netBadge.className = 'badge ok';
+        netBadge.innerHTML = '<span class="dot"></span>NETWORK ACTIVE';
+        killBtn.className = 'btn-danger';
+        killBtn.textContent = '⏻ Emergency Kill Switch';
+      }
+
+      const agents = STATE.agents || [];
+      const blockedCount = (STATE.audit_events || []).filter(e => e.outcome === 'BLOCKED').length;
+      const quarantinedCount = agents.filter(a => a.status === 'quarantined').length;
+      const verifiedTasks = (STATE.tasks || []).filter(t => t.status === 'verified').length;
+      document.getElementById('kpiStrip').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Registered Agents</div><div class="kpi-value">${agents.length}</div><div class="kpi-sub">${agents.filter(a => a.status === 'active').length} active in discovery</div></div>
+        <div class="kpi"><div class="kpi-label">Auto-Quarantined</div><div class="kpi-value" style="color:${quarantinedCount ? '#f87171' : '#e5edf7'}">${quarantinedCount}</div><div class="kpi-sub">Circuit breaker threshold: 15.0</div></div>
+        <div class="kpi"><div class="kpi-label">Verified Tasks</div><div class="kpi-value" style="color:#34d399">${verifiedTasks}</div><div class="kpi-sub">Escrow settled on-chain</div></div>
+        <div class="kpi"><div class="kpi-label">Threats Blocked</div><div class="kpi-value" style="color:#fbbf24">${blockedCount}</div><div class="kpi-sub">Crypto, Sybil & bad-work</div></div>
+        <div class="kpi"><div class="kpi-label">Audit Events</div><div class="kpi-value" style="color:#7dd3fc">${(STATE.audit_events || []).length}</div><div class="kpi-sub">SHA-256 hash-chained</div></div>
+      `;
+
+      renderTopology();
+      renderLastResult();
+
+      document.getElementById('agentsGrid').innerHTML = agents.map(a => `
+        <div class="card ${a.status === 'quarantined' ? 'quarantined' : ''}">
+          <div class="card-top">
+            <div>
+              <div class="agent-name">${esc(a.name)}</div>
+              <div class="agent-meta">Owner: ${esc(a.owner)} · <span class="mono">${esc(a.agent_id)}</span></div>
+            </div>
+            <span class="badge ${statusBadgeClass(a.status)}">${esc(a.status.toUpperCase())}</span>
+          </div>
+          <div class="agent-meta">${esc(a.description)}</div>
+          <div class="rep-row">
+            <span>Trust Score: <strong>${a.reputation.toFixed(1)}</strong> / 100</span>
+            <span class="muted">Staked: ${a.staked_reputation.toFixed(1)}</span>
+          </div>
+          <div class="rep-bar-wrap"><div class="rep-bar" style="width:${Math.min(100, a.reputation)}%;background:${repGradient(a.reputation)};"></div></div>
+          <div class="pills">
+            ${a.capabilities.map(c => `<span class="pill">${esc(c)}</span>`).join('')}
+            ${a.permissions.map(p => `<span class="pill perm">${esc(p)}</span>`).join('')}
+          </div>
+          <div class="agent-meta mono">FP: ${esc(a.key_fingerprint)} · Done: ${a.tasks_completed} · Fail: ${a.tasks_failed}</div>
+          <div class="card-actions">
+            ${a.status === 'active'
+              ? `<button class="btn-sm" onclick="setAgentStatus('${esc(a.agent_id)}','paused')">Pause</button>
+                 <button class="btn-sm btn-danger" onclick="setAgentStatus('${esc(a.agent_id)}','stopped')">Stop</button>`
+              : `<button class="btn-sm btn-green" onclick="setAgentStatus('${esc(a.agent_id)}','active')">Reinstate</button>`
+            }
+          </div>
+        </div>
+      `).join('');
+
+      const escrows = STATE.escrows || [];
+      document.getElementById('escrowTable').innerHTML = escrows.length ? `
+        <table><thead><tr><th>Task</th><th>Agent</th><th>Stake</th><th>Status</th><th>Delta</th></tr></thead>
+        <tbody>${escrows.map(e => `
+          <tr>
+            <td class="mono">${esc(e.task_id)}</td>
+            <td class="mono">${esc(e.agent_id)}</td>
+            <td>${e.amount.toFixed(1)}</td>
+            <td><span class="badge ${e.status === 'refunded' ? 'ok' : (e.status === 'slashed' ? 'danger' : 'info')}">${esc(e.status)}</span></td>
+            <td style="color:${e.delta_applied >= 0 ? '#34d399' : '#f87171'};font-weight:750;">${e.delta_applied >= 0 ? '+' : ''}${e.delta_applied.toFixed(1)}</td>
+          </tr>`).join('')}</tbody></table>
+      ` : `<div class="empty">No escrow records yet. Click "Auto-Play Full Demo" or run Teamwork.</div>`;
+
+      const reviews = STATE.reviews || [];
+      document.getElementById('reviewTable').innerHTML = reviews.length ? `
+        <table><thead><tr><th>Reviewer → Target</th><th>Score</th><th>Result</th><th>Reason</th></tr></thead>
+        <tbody>${reviews.map(r => `
+          <tr>
+            <td class="mono">${esc(r.reviewer_id)} → ${esc(r.target_id)}</td>
+            <td>${r.score.toFixed(2)}</td>
+            <td><span class="badge ${r.accepted ? 'ok' : 'danger'}">${r.accepted ? 'ACCEPTED' : 'BLOCKED'}</span></td>
+            <td class="muted">${esc(r.reason)}</td>
+          </tr>`).join('')}</tbody></table>
+      ` : `<div class="empty">No peer reviews yet. Run Teamwork or Fake Reviews attack.</div>`;
+
+      renderAudit();
+    }
+
+    function renderLastResult() {
+      const box = document.getElementById('resultContainer');
+      const lr = STATE.last_result;
+      if (!lr || !lr.type) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+
+      if (lr.type === 'teamwork') {
+        const d = lr.data;
+        if (!d.ok) {
+          box.innerHTML = `<div class="result-box attack-box"><h3><span class="badge danger">STOPPED</span> Teamwork halted at ${esc(d.stage)}</h3><div class="muted">${esc(d.reason)}</div></div>`;
+          return;
+        }
+        box.innerHTML = `
+          <div class="result-box">
+            <h3><span class="badge ok">VERIFIED</span> 3-Agent Teamwork Completed · <span class="mono">${esc(d.task_id)}</span></h3>
+            <div class="agent-meta" style="margin-bottom:8px;">
+              <strong>Autonomous Discovery:</strong>
+              DataScout → auto-picked <strong>${esc(d.pipeline.discovered_analyst.agent_id)}</strong> (match ${d.pipeline.discovered_analyst.match_score})
+              → auto-picked independent verifier <strong>${esc(d.pipeline.discovered_verifier.agent_id)}</strong> (match ${d.pipeline.discovered_verifier.match_score})
+            </div>
+            <div class="result-item"><strong>Executive Brief:</strong> ${esc(d.brief.executive_summary)}</div>
+            <div class="result-item" style="margin-top:7px;">
+              <strong>FactGuard Audit:</strong> Score <strong>${d.verification.quality_score.toFixed(2)}</strong>
+              (${d.verification.checks_passed}/${d.verification.total_checks} checks passed) ·
+              Escrow Settlement: <strong style="color:#34d399">${d.settlement.reputation_delta >= 0 ? '+' : ''}${d.settlement.reputation_delta.toFixed(2)}</strong> rep
+              (→ ${d.settlement.new_reputation.toFixed(2)}) · Receipt <span class="mono">${esc(d.settlement.receipt_hash.slice(0,16))}</span>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (lr.type === 'attack') {
+        const a = lr.data;
+        const rows = (a.vectors || a.attempts || []).map(v => `
+          <div class="result-item">
+            <strong>${esc(v.name)}</strong> —
+            <span class="${(v.blocked === true || v.accepted === false) ? 'outcome-ALLOWED' : 'outcome-BLOCKED'}">
+              ${(v.blocked === true || v.accepted === false) ? '✓ BLOCKED' : '✕ GOT THROUGH'}
+            </span><br/>
+            <span class="muted">${esc(v.response)}</span>
+          </div>`).join('');
+        const issues = (a.verifier_findings && a.verifier_findings.issues || []).map(i => `<div class="result-item">⚠ ${esc(i)}</div>`).join('');
+        box.innerHTML = `
+          <div class="result-box attack-box">
+            <h3><span class="badge ${a.blocked ? 'ok' : 'danger'}">${a.blocked ? '🛡 DEFENDED' : 'ALERT'}</span> Attack Report: ${esc(a.attack)}</h3>
+            <div class="agent-meta">${esc(a.what_attacker_tried)}</div>
+            <div class="result-list">${rows}${issues}</div>
+            <div class="result-item" style="margin-top:8px;">
+              <strong>Reputation Impact:</strong> <span class="mono">${esc(JSON.stringify(a.reputation_impact))}</span>
+            </div>
+            ${a.residual_risk ? `<div class="agent-meta" style="margin-top:6px;"><strong>Honest Residual Risk:</strong> ${esc(a.residual_risk)}</div>` : ''}
+          </div>`;
+      }
+    }
+
+    function renderAudit() {
+      const filter = document.getElementById('auditFilter').value;
+      const events = (STATE.audit_events || []).filter(e => filter === 'ALL' || e.outcome === filter);
+      document.getElementById('auditTable').innerHTML = events.length ? `
+        <table><thead><tr><th>#</th><th>Outcome</th><th>Event</th><th>Actor → Target</th><th>Reason</th><th>Hash</th></tr></thead>
+        <tbody>${events.map(e => `
+          <tr>
+            <td class="mono">${e.seq}</td>
+            <td class="outcome-${esc(e.outcome)}">${esc(e.outcome)}</td>
+            <td class="mono">${esc(e.event_type)}</td>
+            <td class="mono">${esc(e.actor_id)} → ${esc(e.target_id)}</td>
+            <td>${esc(e.reason)}</td>
+            <td class="mono muted">${esc(e.entry_hash.slice(0,12))}</td>
+          </tr>`).join('')}</tbody></table>
+      ` : `<div class="empty">No matching audit events.</div>`;
+    }
+
+    fetchState();
+  </script>
+</body>
+</html>

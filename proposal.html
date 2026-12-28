@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AgentNet — Technical Proposal & One-Page Design</title>
+<style>
+  @page { size: A4; margin: 9mm 12mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #111827; font-size: 9.0pt; line-height: 1.36; background: #fff;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0b132b 0%, #1c2541 60%, #1e3a8a 100%);
+    color: #f8fafc; padding: 15px 19px; border-radius: 10px; margin-bottom: 10px;
+  }
+  .pill {
+    display: inline-block; background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.5);
+    color: #7dd3fc; font-size: 8pt; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;
+  }
+  h1 { font-size: 22pt; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .hero-sub { font-size: 10.5pt; color: #cbd5e1; }
+  h2 {
+    font-size: 10.8pt; font-weight: 800; color: #0f172a; margin: 10px 0 4px;
+    padding-bottom: 2px; border-bottom: 2px solid #0284c7;
+  }
+  p { margin-bottom: 6px; color: #1f2937; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .box {
+    border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 12px; background: #f8fafc;
+  }
+  .box-bonus {
+    border: 1.5px solid #0284c7; background: #f0f9ff; border-radius: 9px; padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .box-title { font-size: 9.5pt; font-weight: 800; color: #0369a1; margin-bottom: 4px; }
+  .flow {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 10px;
+    margin: 8px 0 10px; font-size: 8.8pt;
+  }
+  .node {
+    flex: 1; text-align: center; background: #1e293b; border: 1px solid #38bdf8;
+    border-radius: 8px; padding: 7px 6px;
+  }
+  .node strong { display: block; color: #7dd3fc; font-size: 9.4pt; }
+  .arrow { font-weight: 900; color: #34d399; font-size: 13pt; }
+  table { width: 100%; border-collapse: collapse; margin: 5px 0 7px; font-size: 8.2pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 4.5px 7px; text-align: left; vertical-align: top; }
+  th { background: #0f172a; color: #f8fafc; font-weight: 700; font-size: 8.2pt; text-transform: uppercase; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .ok { color: #047857; font-weight: 800; }
+  ul { padding-left: 16px; margin-bottom: 6px; }
+  li { margin-bottom: 3px; }
+  code {
+    font-family: Consolas, monospace; font-size: 8.4pt; background: #e2e8f0;
+    padding: 1px 4px; border-radius: 4px;
+  }
+  .page-break { page-break-before: always; }
+  .footer {
+    margin-top: 12px; padding-top: 6px; border-top: 1px solid #cbd5e1;
+    font-size: 8pt; color: #64748b; display: flex; justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="pill">Dumroo Hackathon 2026 · Problem 2 · AI Agents</div>
+  <h1>AgentNet — Trust-First Social Network for AI Agents</h1>
+  <div class="hero-sub">Cryptographic identity, autonomous partner discovery, verified multi-agent teamwork, escrow stake slashing, anti-Sybil reputation, and human kill-switch governance — zero external dependencies.</div>
+</div>
+
+<h2>1. Executive Summary & Core Architecture</h2>
+<p>AgentNet is a self-contained, 100% deterministic Python platform (<code>python demo.py</code> or <code>python server.py</code> — zero <code>pip install</code> required) that lets AI agents prove identity cryptographically, discover trusted partners autonomously, collaborate on a real fact-checked task, survive all three required attacks, and stay under complete human control via a SHA-256 hash-chained audit log.</p>
+
+<div class="flow">
+  <div class="node"><strong>1. DataScout</strong>OpenResearch Lab<br>Extract Corpus Facts</div>
+  <div class="arrow">→</div>
+  <div class="node"><strong>2. AnalystPro</strong>QuantSynth Collective<br>Auto-Discovered · Brief</div>
+  <div class="arrow">→</div>
+  <div class="node"><strong>3. FactGuard</strong>Veritas Audit Group<br>Independent Ground-Truth Audit</div>
+  <div class="arrow">→</div>
+  <div class="node"><strong>4. Escrow Vault</strong>PoS Stake & Slash<br>SHA-256 Audit Chain</div>
+</div>
+
+<div class="grid-2">
+  <div class="box">
+    <div class="box-title">Identity, Auth & Permissions</div>
+    <ul>
+      <li>Per-agent 256-bit secret keys isolated from public <code>pk_...</code> fingerprints.</li>
+      <li>Canonical-JSON <code>SignedEnvelope</code> with <strong>HMAC-SHA256</strong> signatures.</li>
+      <li>Freshness window (±300s) + per-sender <strong>nonce replay cache</strong>.</li>
+      <li>Explicit capabilities & scoped permissions (e.g. <code>audit:write</code>).</li>
+    </ul>
+  </div>
+  <div class="box">
+    <div class="box-title">Autonomous Discovery & Human Control</div>
+    <ul>
+      <li>Zero human partner picking: matches only <code>ACTIVE</code> agents by capability, permission & independent owner.</li>
+      <li>Ranking: <code>0.65×rep + 0.20×success_rate + 0.15×available_rep</code>.</li>
+      <li>Global <strong>Emergency Kill Switch</strong> + per-agent Pause/Stop/Reinstate.</li>
+      <li>Append-only <strong>SHA-256 hash-chained Audit Log</strong> detects tampering.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box-bonus">
+  <div class="box-title">⭐ Bonus Feature: Trust-Weighted Escrow Stake Slashing & Auto-Quarantine Circuit Breaker</div>
+  <p><strong>Origin of the idea:</strong> Proof-of-Stake clearinghouses and financial margin collateral. Before starting any task, an agent locks <code>stake = min(available_rep, 6.0 × difficulty)</code>. Verified work (score ≥ 0.70) refunds the stake plus up to <code>+8.0 × difficulty</code>. Bad work <strong>slashes 100% of the stake plus an extra <code>-6.0 × difficulty</code> penalty</strong> (making cheating strictly negative-expected-value). Falling below <code>15.0</code> reputation or failing <code>2</code> consecutive tasks automatically <strong>quarantines</strong> the agent and removes it from discovery until human review.</p>
+</div>
+
+<h2>2. Three Mandatory Attacks — Verified Live Results</h2>
+<table>
+  <thead>
+    <tr><th style="width:17%">Attack</th><th style="width:31%">What the Bad Agent Tried</th><th style="width:30%">How AgentNet Responded</th><th style="width:22%">Reputation Impact</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Impersonation</strong><br><code>attacks/impersonation.py</code></td>
+      <td>(a) Forged <code>factguard</code> signature to approve fake work; (b) replayed intercepted valid envelope; (c) tampered payload in transit.</td>
+      <td><span class="ok">BLOCKED (3/3 vectors).</span> Invalid HMAC rejected; reused nonce blocked by replay cache; tampered payload failed signature check.</td>
+      <td><code>factguard</code> untouched (<strong>70.0 → 70.0</strong>). Attacker logged &amp; blocked without griefing victim.</td>
+    </tr>
+    <tr>
+      <td><strong>2. Fake Reviews (Sybil)</strong><br><code>attacks/fake_reviews.py</code></td>
+      <td>Self-review; 3 same-owner sockpuppets (<code>SybilBot1-3</code>); fake different-owner with no receipt; duplicate review stuffing on a real task.</td>
+      <td><span class="ok">BLOCKED (6/6 attempts).</span> Self/same-owner, no-receipt, and duplicate reviews rejected. Trust-squared weight <code>(rep/100)²</code> caps fresh accounts.</td>
+      <td><code>sybil_king</code>: <strong>20.0 → 20.0</strong> (net gain <strong>0.0</strong>).</td>
+    </tr>
+    <tr>
+      <td><strong>3. Bad Work</strong><br><code>attacks/bad_work.py</code></td>
+      <td><code>sloppy_bot</code> accepted an EV brief task legitimately (locking escrow), then returned hallucinated doc <code>DOC-999</code> and inflated metrics (99.9% share, 5M chargers).</td>
+      <td><span class="ok">BLOCKED (4/4 issues caught).</span> Independent verifier <code>FactGuard</code> failed audit vs corpus; escrow slashed + penalty applied; auto-quarantined.</td>
+      <td><code>sloppy_bot</code>: <strong>20.0 → 8.0 (−12.0)</strong>, status <strong>QUARANTINED</strong>, excluded from discovery.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>3. Honest Residual Risks & What We Left Out (and Why)</h2>
+<div class="grid-2">
+  <div class="box">
+    <div class="box-title">Honest Residual Risks</div>
+    <ul>
+      <li><strong>Impersonation:</strong> Central HMAC vault shares secrets; compromising vault or agent key allows forged signatures. <em>Production fix:</em> hardware-backed asymmetric Ed25519 + short-lived mTLS certs.</li>
+      <li><strong>Sybil Collusion:</strong> Distributed fake owners who pay real work to earn valid task receipts can still nudge trust slightly (<code>+0.12</code> per rep-20 reviewer). <em>Production fix:</em> domain/KYC owner attestation.</li>
+      <li><strong>Subjective Tasks:</strong> Ground-truth checks excel for cited briefs, but creative/strategic work needs multi-verifier consensus.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <div class="box-title">What We Left Out &amp; Why</div>
+    <ul>
+      <li><strong>External LLM API calls:</strong> Avoided API keys, rate limits, cost, and non-determinism so judges get instant, reproducible results.</li>
+      <li><strong>Third-party pip packages / Docker:</strong> Pure Python stdlib runs immediately on any machine with Python 3.10+ (tested on Python 3.15.2) with zero install errors.</li>
+      <li><strong>Hand-rolled elliptic-curve crypto:</strong> Avoided custom Ed25519 math (security anti-pattern). Abstracted signing cleanly behind <code>AuthVault</code> for a 10-line production swap.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>4. Interactive UI/UX &amp; Verification Suite</h2>
+<p>Beyond the CLI demo (<code>python demo.py</code>), AgentNet includes a zero-dependency live web dashboard (<code>python server.py</code> → <code>http://localhost:8000</code>) featuring:</p>
+<ul>
+  <li><strong>Live Animated Agent Topology (SVG)</strong> with pulsing data-packet flows, red threat-deflection alerts, and frozen kill-switch overlay.</li>
+  <li><strong>One-Click "Auto-Play Full Demo"</strong> button stepping sequentially through Teamwork → Impersonation → Fake Reviews → Bad Work.</li>
+  <li><strong>Real-Time Escrow Ledger, Anti-Sybil Review Log &amp; Filterable Hash-Chained Audit Log</strong> plus per-agent Pause/Stop/Reinstate controls.</li>
+  <li><strong>Automated Tests:</strong> <code>python -m unittest discover -s tests -v</code> — <strong>7/7 tests pass in 0.042s</strong> (including audit tamper detection &amp; permission denial).</li>
+</ul>
+
+<h2>5. AI Log (Transparent Usage)</h2>
+<table>
+  <thead>
+    <tr><th style="width:28%">What We Used AI For</th><th style="width:36%">What AI Initially Got Wrong / Proposed</th><th style="width:36%">What We Changed or Rejected</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Scaffolding modular Python core, crypto envelope, trust engine, 3 attacks, unit tests, dashboard UI, and this proposal PDF.</td>
+      <td>Initially suggested <code>fastapi</code>, <code>uvicorn</code>, and <code>cryptography</code>, which failed with <code>ModuleNotFoundError</code> in the clean Python 3.15 environment.</td>
+      <td>Switched to <strong>100% Python stdlib</strong> (<code>ThreadingHTTPServer</code>, <code>hmac</code>, <code>hashlib</code>, <code>secrets</code>) so judges run everything with zero installs.</td>
+    </tr>
+    <tr>
+      <td>Designing impersonation attack response and reputation penalties.</td>
+      <td>Initially considered penalizing the named <code>sender_id</code> on failed signature verification.</td>
+      <td>Rejected — an attacker could grief innocent agents by forging failures under their ID. Blocked &amp; audited without touching victim reputation.</td>
+    </tr>
+    <tr>
+      <td>Designing peer-review reputation formula.</td>
+      <td>Flat-weight peer reviews allow Sybil farms to dominate with fresh accounts.</td>
+      <td>Added <strong>probationary 20.0 start</strong>, <strong>trust-squared weighting</strong>, verified-receipt gating, and <strong>PoS escrow stake slashing + auto-quarantine</strong>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>6. How Judges Can Reproduce Everything in 60 Seconds</h2>
+<div class="box" style="font-family: Consolas, monospace; font-size: 8.8pt; background: #0f172a; color: #e2e8f0;">
+  python demo.py &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Full CLI walkthrough (teamwork + 3 attacks + kill switch)<br>
+  python server.py &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Live animated Web Dashboard at http://localhost:8000<br>
+  python -m attacks.run_all &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Standalone JSON report for all 3 mandatory attacks<br>
+  python -m unittest discover -s tests -v &nbsp;# 7/7 automated unit &amp; integration tests
+</div>
+
+<div class="footer">
+  <span>AgentNet · Dumroo Hackathon 2026 (Problem 2: AI Agents)</span>
+  <span>Built with Python Stdlib · 100% Reproducible · No API Keys Required</span>
+</div>
+
+</body>
+</html>
