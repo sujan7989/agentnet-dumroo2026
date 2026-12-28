@@ -12,7 +12,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from agentnet.agents import bootstrap_core_network, run_teamwork_pipeline
 from agentnet.models import AgentStatus
@@ -77,6 +77,15 @@ class AgentNetHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/api/health":
             self._send_json(200, {"ok": True, "service": "AgentNet"})
+            return
+
+        if parsed.path == "/api/discover":
+            qs = parse_qs(parsed.query)
+            cap = (qs.get("capability") or ["brief_drafting"])[0]
+            perm = (qs.get("permission") or [None])[0]
+            with STATE_LOCK:
+                matches = NET.registry.discover(required_capability=cap, required_permission=perm)
+            self._send_json(200, {"capability": cap, "permission": perm, "matches": matches})
             return
 
         self.send_error(404, "Not found")

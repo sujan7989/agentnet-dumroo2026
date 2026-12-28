@@ -1,0 +1,28 @@
+name: AgentNet CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run automated unit & integration tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run full end-to-end CLI demo
+        run: python demo.py
+
+      - name: Run all three mandatory attacks
+        run: python -m attacks.run_all
